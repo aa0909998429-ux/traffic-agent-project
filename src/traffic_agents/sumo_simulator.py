@@ -163,6 +163,7 @@ class SumoTrafficSimulator:
         self.intersection_lanes: dict[str, dict[Phase, tuple[str, ...]]] = {}
         self.downstream_lanes: dict[str, dict[Phase, tuple[str, ...]]] = {}
         self.left_turn_lanes: dict[str, dict[Phase, tuple[str, ...]]] = {}
+        self.decision_traces: list[dict[str, object]] = []
 
     def _incident_active(self) -> bool:
         return (
@@ -362,15 +363,39 @@ class SumoTrafficSimulator:
     def _apply_actions(self, state: NetworkState, controller: Controller, metrics: RunMetrics) -> None:
         if self.step_number % self.config.decision_interval != 0:
             return
-        actions = controller.decide(state)
+        actions, trace = controller.decide_with_trace(state)
         if set(actions) != set(INTERSECTION_IDS):
             raise ValueError("controller must return one action for every SUMO intersection")
+        execution: list[dict[str, object]] = []
         for intersection_id, action in actions.items():
             if intersection_id in self.pending_green:
+                execution.append(
+                    {
+                        "intersection": intersection_id,
+                        "result": "pending_transition",
+                        "applied": False,
+                    }
+                )
                 continue
             current = state.intersections[intersection_id].phase
             green_duration = self.step_number - self.green_since[intersection_id]
-            if action.phase == current or green_duration < self.config.min_green:
+            if action.phase == current:
+                execution.append(
+                    {
+                        "intersection": intersection_id,
+                        "result": "kept_current_phase",
+                        "applied": True,
+                    }
+                )
+                continue
+            if green_duration < self.config.min_green:
+                execution.append(
+                    {
+                        "intersection": intersection_id,
+                        "result": "blocked_by_minimum_green",
+                        "applied": False,
+                    }
+                )
                 continue
             self.traci.trafficlight.setPhase(intersection_id, yellow_phase_index(current))
             self.traci.trafficlight.setPhaseDuration(
@@ -383,6 +408,16 @@ class SumoTrafficSimulator:
                 self.step_number + self.config.yellow_time,
             )
             metrics.phase_switches += 1
+            execution.append(
+                {
+                    "intersection": intersection_id,
+                    "result": "started_safe_transition",
+                    "applied": True,
+                }
+            )
+        trace["execution"] = execution
+        self.decision_traces.append(trace)
+        self.decision_traces = self.decision_traces[-12:]
 
     def run(self, controller: Controller) -> RunMetrics:
         metrics = RunMetrics(

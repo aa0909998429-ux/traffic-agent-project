@@ -112,6 +112,7 @@ def run_sumo(controller: str, scenario: str, steps: int) -> dict[str, object]:
     steps = max(60, min(600, steps))
     with tempfile.TemporaryDirectory(prefix="traffic-web-") as temp_dir:
         output_path = Path(temp_dir) / "result.csv"
+        trace_path = Path(temp_dir) / "decision_trace.json"
         command = [
             sys.executable,
             str(ROOT / "scripts" / "run_sumo_experiment.py"),
@@ -125,6 +126,8 @@ def run_sumo(controller: str, scenario: str, steps: int) -> dict[str, object]:
             controller,
             "--output",
             str(output_path),
+            "--trace-output",
+            str(trace_path),
         ]
         completed = subprocess.run(
             command,
@@ -136,6 +139,8 @@ def run_sumo(controller: str, scenario: str, steps: int) -> dict[str, object]:
         )
         with output_path.open("r", encoding="utf-8-sig", newline="") as handle:
             row = next(csv.DictReader(handle))
+        trace_runs = json.loads(trace_path.read_text(encoding="utf-8"))
+        decision_traces = trace_runs[0]["traces"] if trace_runs else []
     return {
         "controller": controller,
         "scenario": scenario,
@@ -146,6 +151,7 @@ def run_sumo(controller: str, scenario: str, steps: int) -> dict[str, object]:
         "max_queue": int(row["max_queue"]),
         "throughput": float(row["throughput_ratio"]),
         "phase_switches": int(row["phase_switches"]),
+        "decision_traces": decision_traces,
         "log": completed.stdout.strip().splitlines()[-2:],
     }
 

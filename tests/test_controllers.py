@@ -57,6 +57,36 @@ class ControllerTests(unittest.TestCase):
         )
         self.assertEqual(MultiAgentController().decide(state)["A"].phase, Phase.NS)
 
+    def test_single_agent_trace_exposes_perception_decision_and_action(self) -> None:
+        state = NetworkState(
+            step=15,
+            intersections={
+                "A": IntersectionState("A", 10, 2, Phase.NS, 0.2, 0.1),
+            },
+        )
+        actions, trace = SingleAgentController().decide_with_trace(state)
+        self.assertEqual(actions["A"].phase, Phase.NS)
+        self.assertEqual(trace["policy"]["kind"], "rule_based_agent")
+        self.assertEqual(trace["perception"][0]["ns_queue"], 10)
+        self.assertEqual(trace["decisions"][0]["agent"], "global-agent")
+        self.assertEqual(trace["actions"][0]["command"], "keep")
+
+    def test_multi_agent_trace_records_coordinator_override(self) -> None:
+        state = NetworkState(
+            step=20,
+            intersections={
+                "A": IntersectionState("A", 12, 4, Phase.NS, 0.95, 0.0),
+            },
+        )
+        actions, trace = MultiAgentController().decide_with_trace(state)
+        self.assertEqual(actions["A"].phase, Phase.EW)
+        self.assertEqual(trace["policy"]["kind"], "rule_based_multi_agent")
+        self.assertTrue(trace["coordination"][0]["changed"])
+        self.assertEqual(
+            trace["coordination"][0]["message"],
+            "coordinator prevented downstream spillback",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

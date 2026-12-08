@@ -12,6 +12,13 @@ class Controller(ABC):
     def decide(self, state: NetworkState) -> dict[str, SignalAction]:
         raise NotImplementedError
 
+    def decide_with_trace(
+        self, state: NetworkState
+    ) -> tuple[dict[str, SignalAction], dict[str, object]]:
+        """Return controller actions plus a JSON-ready explanation of the decision."""
+        actions = self.decide(state)
+        return actions, _build_trace(self.name, state, actions)
+
 
 class FixedTimeController(Controller):
     name = "fixed_time"
@@ -132,9 +139,126 @@ class MultiAgentController(Controller):
         self.coordinator = CoordinationAgent()
 
     def decide(self, state: NetworkState) -> dict[str, SignalAction]:
+        actions, _trace = self.decide_with_trace(state)
+        return actions
+
+    def decide_with_trace(
+        self, state: NetworkState
+    ) -> tuple[dict[str, SignalAction], dict[str, object]]:
         proposals = {
             intersection_id: self.local_agent.propose(local)
             for intersection_id, local in state.intersections.items()
         }
-        return self.coordinator.coordinate(state, proposals)
+        actions = self.coordinator.coordinate(state, proposals)
+        trace = _build_trace(self.name, state, actions, proposals)
+        return actions, trace
+
+
+def _build_trace(
+    controller_name: str,
+    state: NetworkState,
+    actions: dict[str, SignalAction],
+    proposals: dict[str, SignalAction] | None = None,
+) -> dict[str, object]:
+    """Describe one real controller decision without claiming learned reasoning."""
+    perception = []
+    for intersection_id, local in state.intersections.items():
+        perception.append(
+            {
+                "intersection": intersection_id,
+                "current_phase": local.phase.value,
+                "ns_queue": local.ns_queue,
+                "ew_queue": local.ew_queue,
+                "ns_downstream": round(local.ns_downstream_ratio, 2),
+                "ew_downstream": round(local.ew_downstream_ratio, 2),
+                "incident": local.incident_direction.value if local.incident_direction else None,
+                "emergency": (
+                    local.emergency_direction.value if local.emergency_direction else None
+                ),
+            }
+        )
+
+    if controller_name == "fixed_time":
+        policy = {
+            "kind": "fixed_cycle",
+            "label": "固定週期，不讀取車流狀態",
+            "agent_count": 0,
+        }
+        decisions = [
+            {
+                "agent": "timer",
+                "intersection": intersection_id,
+                "proposal": action.phase.value,
+                "reason": action.reason,
+            }
+            for intersection_id, action in actions.items()
+        ]
+        coordination: list[dict[str, object]] = []
+    elif controller_name == "single_agent":
+        policy = {
+            "kind": "rule_based_agent",
+            "label": "規則式自主 Agent：集中讀取全路網",
+            "agent_count": 1,
+        }
+        decisions = [
+            {
+                "agent": "global-agent",
+                "intersection": intersection_id,
+                "proposal": action.phase.value,
+                "reason": action.reason,
+            }
+            for intersection_id, action in actions.items()
+        ]
+        coordination = []
+    else:
+        policy = {
+            "kind": "rule_based_multi_agent",
+            "label": "規則式多代理人：4 個在地 Agent + 1 個協調 Agent",
+            "agent_count": 5,
+        }
+        proposals = proposals or actions
+        decisions = [
+            {
+                "agent": f"local-{intersection_id}",
+                "intersection": intersection_id,
+                "proposal": proposals[intersection_id].phase.value,
+                "reason": proposals[intersection_id].reason,
+            }
+            for intersection_id in actions
+        ]
+        coordination = []
+        for intersection_id, action in actions.items():
+            proposal = proposals[intersection_id]
+            coordination.append(
+                {
+                    "intersection": intersection_id,
+                    "from": proposal.phase.value,
+                    "to": action.phase.value,
+                    "changed": proposal.phase != action.phase,
+                    "message": action.reason,
+                }
+            )
+
+    action_rows = []
+    for intersection_id, action in actions.items():
+        current = state.intersections[intersection_id].phase
+        action_rows.append(
+            {
+                "intersection": intersection_id,
+                "current_phase": current.value,
+                "target_phase": action.phase.value,
+                "command": "switch" if action.phase != current else "keep",
+                "reason": action.reason,
+            }
+        )
+
+    return {
+        "step": state.step,
+        "controller": controller_name,
+        "policy": policy,
+        "perception": perception,
+        "decisions": decisions,
+        "coordination": coordination,
+        "actions": action_rows,
+    }
 

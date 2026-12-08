@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import sys
@@ -69,6 +70,11 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=ROOT / "results" / "sumo_summary.csv",
     )
+    parser.add_argument(
+        "--trace-output",
+        type=Path,
+        help="Optional JSON file containing bounded, real controller decision traces.",
+    )
     return parser.parse_args()
 
 
@@ -85,6 +91,7 @@ def make_controller(name: str):
 def main() -> None:
     args = parse_args()
     results = []
+    trace_runs: list[dict[str, object]] = []
     for scenario_name in args.scenarios:
         for seed in args.seeds:
             for controller_name in args.controllers:
@@ -98,12 +105,26 @@ def main() -> None:
                 )
                 result = simulator.run(make_controller(controller_name))
                 results.append(result)
+                if args.trace_output is not None:
+                    trace_runs.append(
+                        {
+                            "scenario": scenario_name,
+                            "seed": seed,
+                            "controller": controller_name,
+                            "traces": simulator.decision_traces,
+                        }
+                    )
                 print(
                     f"{scenario_name:8s} seed={seed} {controller_name:12s} "
                     f"wait={result.average_wait_per_step:.2f} "
                     f"throughput={result.throughput_ratio:.3f}"
                 )
     write_csv(results, args.output)
+    if args.trace_output is not None:
+        args.trace_output.parent.mkdir(parents=True, exist_ok=True)
+        args.trace_output.write_text(
+            json.dumps(trace_runs, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     print(f"completed {len(results)} SUMO runs")
     print(f"results: {args.output.resolve()}")
 

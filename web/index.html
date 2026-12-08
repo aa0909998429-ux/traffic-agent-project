@@ -59,7 +59,17 @@
           <div class="live-stage"><canvas id="trafficCanvas" aria-label="四路口動態交通控制示意"></canvas><div class="live-title"><span id="liveState">READY</span><b id="liveMode">多 Agent 協作 / 高左轉比例</b></div><div class="agent-pulse" id="agentPulse">4 LOCAL AGENTS<br><b>1 COORDINATOR</b></div></div>
           <aside class="metric-rail" aria-live="polite"><div><span>全路網平均排隊</span><strong id="queue">—</strong><small>veh / step</small></div><div><span>平均通行率</span><strong id="throughput">—</strong><small>ratio</small></div><div><span>最大單一路口排隊</span><strong id="maxQueue">—</strong><small>veh</small></div><div><span>號誌切換次數</span><strong id="switches">—</strong><small>times</small></div></aside>
         </div>
-        <p class="boundary">展示邊界：動態路網是控制狀態示意；數值由 SUMO / TraCI 實際執行產生。</p>
+        <section class="decision-console" aria-live="polite">
+          <div class="decision-console-head"><div><span>AGENT DECISION TRACE</span><b id="tracePolicy">等待執行 SUMO</b></div><div class="trace-nav"><small id="traceStep">尚無決策資料</small><button id="tracePrev" type="button" disabled>上一筆</button><button id="traceNext" type="button" disabled>下一筆</button></div></div>
+          <div class="decision-pipeline">
+            <article><span>01</span><small>感知</small><b id="tracePerception">讀取各路口佇列與下游占用率</b></article>
+            <article><span>02</span><small>判斷</small><b id="traceDecision">比較南北向與東西向壓力</b></article>
+            <article><span>03</span><small>協調</small><b id="traceCoordination">多 Agent 模式會交換局部提案</b></article>
+            <article><span>04</span><small>行動</small><b id="traceAction">遵守最短綠燈、黃燈與全紅時間</b></article>
+            <article><span>05</span><small>回饋</small><b id="traceFeedback">重新觀察車流並進入下一輪</b></article>
+          </div>
+        </section>
+        <p class="boundary">展示邊界：路網動畫是控制狀態示意；指標與 Agent 決策紀錄由本次 SUMO / TraCI 實際執行產生。現階段為規則式自主 Agent，不是 LLM，也尚未進行強化學習訓練。</p>
       </div>
     </section>
 
@@ -76,7 +86,7 @@
     </section>
 
     <section class="evidence-section" id="evidence">
-      <div class="evidence-grid"><div class="video-frame reveal"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><div><b>實際 SUMO 錄製</b><span>高左轉情境 / 多 Agent</span></div></div><div class="evidence-copy reveal"><p class="eyebrow">研究證據</p><h2>畫面負責解釋，數據負責證明</h2><p>正式結論來自 120 次 SUMO 模擬。每次固定路網、模擬時間、安全規則與到達車流，只有控制方法不同。</p><div class="facts"><div><b>10</b><span>亂數種子</span></div><div><b>450</b><span>秒 / 次</span></div><div><b>15</b><span>自動化測試</span></div></div></div></div>
+      <div class="evidence-grid"><div class="video-frame reveal"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><div><b>實際 SUMO 錄製</b><span>高左轉情境 / 多 Agent</span></div></div><div class="evidence-copy reveal"><p class="eyebrow">研究證據</p><h2>畫面負責解釋，數據負責證明</h2><p>正式結論來自 120 次 SUMO 模擬。每次固定路網、模擬時間、安全規則與到達車流，只有控制方法不同。</p><div class="facts"><div><b>10</b><span>亂數種子</span></div><div><b>450</b><span>秒 / 次</span></div><div><b>17</b><span>自動化測試</span></div></div></div></div>
     </section>
   </main>
   <footer><span>城市脈動｜AI 智慧交通號誌控制</span><span>彭冠維 B1228002</span><span>SUMO × MULTI-AGENT</span></footer>
