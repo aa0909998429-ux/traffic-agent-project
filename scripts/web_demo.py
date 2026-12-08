@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_ROOT = ROOT / "web"
 FINAL_RESULTS = ROOT / "results" / "final_sumo_results.csv"
 DEMO_VIDEO = ROOT / "deliverables" / "AI智慧交通_多代理人_DEMO.mp4"
+CITY_CONCEPT = ROOT / "assets" / "traffic_city_concept_v1.png"
 CONTROLLERS = {"fixed_time", "single_agent", "multi_agent"}
 SCENARIOS = {"normal", "peak", "incident", "left_turn"}
 
@@ -186,6 +187,12 @@ class DemoHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "demo video not found"}, HTTPStatus.NOT_FOUND)
                 return
             self._send_bytes(DEMO_VIDEO.read_bytes(), "video/mp4")
+            return
+        if path == "/media/city-concept.png":
+            if not CITY_CONCEPT.exists():
+                self._send_json({"error": "city concept image not found"}, HTTPStatus.NOT_FOUND)
+                return
+            self._send_bytes(CITY_CONCEPT.read_bytes(), "image/png")
             return
         self._send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 

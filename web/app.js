@@ -8,10 +8,10 @@ let running=false,runTimer=null;
 const reveals=[...document.querySelectorAll('.reveal')];
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('is-visible')}),{threshold:.13});
 reveals.forEach(element=>observer.observe(element));
-function updateScroll(){const max=document.documentElement.scrollHeight-innerHeight;$('#scrollProgress').style.height=`${max?scrollY/max*100:0}%`;}
+function updateScroll(){const max=document.documentElement.scrollHeight-innerHeight;$('#scrollProgress').style.width=`${max?scrollY/max*100:0}%`;}
 addEventListener('scroll',updateScroll,{passive:true});updateScroll();
 function jumpToRequestedSection(){
-  const requested=location.hash.slice(1);
+  const requested=new URLSearchParams(location.search).get('section')||location.hash.slice(1);
   if(!requested)return;
   const target=document.getElementById(requested);
   if(!target)return;
@@ -25,12 +25,29 @@ function jumpToRequestedSection(){
 setTimeout(jumpToRequestedSection,350);
 addEventListener('hashchange',jumpToRequestedSection);
 
-// Hero network sphere
+// Hero traffic-flow overlay, aligned to the cover's night-city visual language.
 const hero=$('#heroCanvas'),heroCtx=hero.getContext('2d');
-let heroPoints=[],heroStars=[],pointer={x:0,y:0};
-function resizeHero(){const rect=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);hero.width=rect.width*d;hero.height=rect.height*d;heroCtx.setTransform(d,0,0,d,0,0);heroPoints=Array.from({length:155},()=>{const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=.72+Math.random()*.28;return{x:Math.sqrt(1-u*u)*Math.cos(a)*r,y:u*r,z:Math.sqrt(1-u*u)*Math.sin(a)*r}});heroStars=Array.from({length:90},()=>({x:Math.random()*rect.width,y:Math.random()*rect.height,r:Math.random()*1.5+.2}));}
-hero.addEventListener('pointermove',event=>{const r=hero.getBoundingClientRect();pointer.x=(event.clientX-r.left)/r.width-.5;pointer.y=(event.clientY-r.top)/r.height-.5});
-function drawHero(time){const w=hero.clientWidth,h=hero.clientHeight,cx=w*.56+pointer.x*24,cy=h*.46+pointer.y*18,r=Math.min(w,h)*.34,angle=time*.00009+scrollY*.0003;heroCtx.clearRect(0,0,w,h);heroCtx.fillStyle='#050505';heroCtx.fillRect(0,0,w,h);for(const s of heroStars){heroCtx.fillStyle=Math.random()>.985?'#e7ff00':'rgba(255,255,255,.25)';heroCtx.beginPath();heroCtx.arc(s.x,s.y,s.r,0,Math.PI*2);heroCtx.fill()}const projected=heroPoints.map(p=>{const x1=p.x*Math.cos(angle)-p.z*Math.sin(angle),z1=p.x*Math.sin(angle)+p.z*Math.cos(angle),y1=p.y*Math.cos(pointer.y*.7)-z1*Math.sin(pointer.y*.7),z2=p.y*Math.sin(pointer.y*.7)+z1*Math.cos(pointer.y*.7),scale=1.08+.18*z2;return{x:cx+x1*r*scale,y:cy+y1*r*scale,z:z2}});heroCtx.strokeStyle='rgba(255,255,255,.16)';heroCtx.lineWidth=1;for(let i=0;i<projected.length;i++){const a=projected[i];for(let j=i+1;j<projected.length;j++){const b=projected[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<42&&Math.abs(a.z-b.z)<.38){heroCtx.globalAlpha=Math.max(0,(42-d)/95)*(a.z+1.3);heroCtx.beginPath();heroCtx.moveTo(a.x,a.y);heroCtx.lineTo(b.x,b.y);heroCtx.stroke()}}}heroCtx.globalAlpha=1;for(const p of projected){heroCtx.fillStyle=p.z>.25?'#e7ff00':`rgba(255,255,255,${.18+(p.z+1)*.22})`;heroCtx.beginPath();heroCtx.arc(p.x,p.y,p.z>.3?1.8:1,0,Math.PI*2);heroCtx.fill()}heroCtx.strokeStyle='rgba(255,255,255,.22)';for(let i=0;i<7;i++){heroCtx.beginPath();heroCtx.ellipse(cx,cy,r*(.9-i*.07),r*(.22+i*.045),angle*.5+i*.3,0,Math.PI*2);heroCtx.stroke()}requestAnimationFrame(drawHero)}
+const heroRoutes=[
+  [[.02,.27],[.98,.27]],[[.02,.52],[.98,.52]],[[.02,.76],[.98,.76]],
+  [[.25,.02],[.25,.98]],[[.54,.02],[.54,.98]],[[.82,.02],[.82,.98]]
+];
+let heroParticles=[],heroPointer={x:0,y:0};
+function resizeHero(){
+  const rect=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  hero.width=rect.width*d;hero.height=rect.height*d;heroCtx.setTransform(d,0,0,d,0,0);
+  heroParticles=Array.from({length:30},(_,i)=>({route:i%heroRoutes.length,p:Math.random(),speed:.000035+Math.random()*.00006,color:i%4===0?'#f2b45f':'#75e1c4'}));
+}
+hero.addEventListener('pointermove',event=>{const r=hero.getBoundingClientRect();heroPointer.x=(event.clientX-r.left)/r.width-.5;heroPointer.y=(event.clientY-r.top)/r.height-.5});
+function drawHero(time){
+  const w=hero.clientWidth,h=hero.clientHeight;
+  heroCtx.clearRect(0,0,w,h);
+  heroCtx.save();heroCtx.translate(heroPointer.x*5,heroPointer.y*5);
+  heroRoutes.forEach((route,index)=>{const [a,b]=route;heroCtx.strokeStyle=index%3===0?'rgba(242,180,95,.24)':'rgba(117,225,196,.22)';heroCtx.lineWidth=1.2;heroCtx.setLineDash([8,12]);heroCtx.beginPath();heroCtx.moveTo(a[0]*w,a[1]*h);heroCtx.lineTo(b[0]*w,b[1]*h);heroCtx.stroke()});
+  heroCtx.setLineDash([]);
+  for(const particle of heroParticles){particle.p=(particle.p+particle.speed*16.7)%1;const [a,b]=heroRoutes[particle.route];const x=(a[0]+(b[0]-a[0])*particle.p)*w,y=(a[1]+(b[1]-a[1])*particle.p)*h;heroCtx.shadowBlur=12;heroCtx.shadowColor=particle.color;heroCtx.fillStyle=particle.color;heroCtx.beginPath();heroCtx.arc(x,y,2.2,0,Math.PI*2);heroCtx.fill();heroCtx.shadowBlur=0}
+  const nodes=[[.25,.27],[.54,.27],[.82,.27],[.25,.76],[.54,.76],[.82,.76]];nodes.forEach((node,index)=>{const pulse=8+Math.sin(time*.002+index)*3;heroCtx.strokeStyle='rgba(117,225,196,.45)';heroCtx.lineWidth=1;heroCtx.beginPath();heroCtx.arc(node[0]*w,node[1]*h,pulse,0,Math.PI*2);heroCtx.stroke()});
+  heroCtx.restore();requestAnimationFrame(drawHero);
+}
 
 // Traffic stage
 const traffic=$('#trafficCanvas'),trafficCtx=traffic.getContext('2d');
@@ -46,7 +63,7 @@ function animateNumber(selector,to,digits=0){const el=$(selector),from=Number(el
 function updateMode(){const c=$('#controller').value,s=$('#scenario').value;$('#liveMode').textContent=`${controllerLabels[c]} / ${scenarioLabels[s]}`;$('#agentPulse').innerHTML=c==='multi_agent'?'4 LOCAL AGENTS<br><b>1 COORDINATOR</b>':c==='single_agent'?'1 GLOBAL AGENT<br><b>CENTRALIZED</b>':'FIXED CYCLE<br><b>NO LIVE STATE</b>';resetCars()}
 $('#controller').addEventListener('change',updateMode);$('#scenario').addEventListener('change',updateMode);
 
-async function loadSummary(){const response=await fetch('/api/summary'),data=await response.json();summaryState.scenarios=data.scenarios;summaryState.paired=data.paired;$('#runCount').textContent=`${data.runs} RUNS`;const select=$('#seedSelect');select.innerHTML='';for(let seed=1;seed<=data.seed_count;seed++){const option=document.createElement('option');option.value=seed;option.textContent=`Seed ${seed}`;select.append(option)}select.value='1';renderComparison()}
+async function loadSummary(){const response=await fetch('/api/summary'),data=await response.json();summaryState.scenarios=data.scenarios;summaryState.paired=data.paired;$('#runCount').textContent=data.runs;const select=$('#seedSelect');select.innerHTML='';for(let seed=1;seed<=data.seed_count;seed++){const option=document.createElement('option');option.value=seed;option.textContent=`Seed ${seed}`;select.append(option)}select.value='1';renderComparison()}
 function renderComparison(){const scenario=$('#compareScenario').value,seed=Number($('#seedSelect').value||1),pair=summaryState.paired[scenario];if(!pair)return;const row=pair.seeds.find(item=>item.seed===seed)||pair.seeds[0],single=row.single,multi=row.multi;$('#singleQueue').textContent=single.queue.toFixed(2);$('#singleThroughput').textContent=single.throughput.toFixed(3);$('#singleSwitches').textContent=single.switches;$('#multiQueue').textContent=multi.queue.toFixed(2);$('#multiThroughput').textContent=multi.throughput.toFixed(3);$('#multiSwitches').textContent=multi.switches;$('#queueWins').textContent=`${pair.multi_queue_wins}/${pair.seed_count}`;$('#switchDelta').textContent=`${pair.mean_switch_delta.toFixed(1)}`;const q=pair.mean_queue_delta,t=pair.mean_throughput_delta,sw=pair.mean_switch_delta;$('#pairedText').textContent=`10 個配對種子平均：多 Agent 排隊${q>0?'多':'少'} ${Math.abs(q).toFixed(2)} 輛／步，通行率差 ${t>=0?'+':''}${t.toFixed(3)}，但號誌切換平均少 ${Math.abs(sw).toFixed(1)} 次。`;const agg=summaryState.scenarios[scenario],values=[agg.fixed_time.average_queue,agg.single_agent.average_queue,agg.multi_agent.average_queue],max=Math.max(...values)*1.08;[['#barFixed','#valueFixed',values[0]],['#barSingle','#valueSingle',values[1]],['#barMulti','#valueMulti',values[2]]].forEach(([bar,value,v])=>{$(bar).style.width=`${v/max*100}%`;$(value).textContent=v.toFixed(2)})}
 $('#compareScenario').addEventListener('change',renderComparison);$('#seedSelect').addEventListener('change',renderComparison);
 

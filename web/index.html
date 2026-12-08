@@ -3,96 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#050505">
-  <title>Traffic Intelligence — Multi-Agent Signal Control</title>
+  <meta name="theme-color" content="#071827">
+  <title>城市脈動｜AI 智慧交通號誌控制</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-  <nav class="nav" aria-label="主要導覽">
-    <a class="brand" href="#hero" aria-label="回到首頁"><span class="brand-star"></span><span class="brand-rings"></span></a>
-    <div class="nav-links">
-      <a href="#system">system</a><a href="#demo">live demo</a><a href="#results">results</a><a href="#evidence">evidence</a>
-    </div>
-    <div class="nav-id">彭冠維<br><span>B1228002</span></div>
-  </nav>
+  <header class="topbar">
+    <a class="identity" href="#hero" aria-label="回到首頁">
+      <span class="signal-mark"><i></i><i></i><i></i></span>
+      <span><b>城市脈動</b><small>TRAFFIC INTELLIGENCE LAB</small></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a href="#system">控制架構</a><a href="#demo">即時模擬</a><a href="#results">實驗結果</a><a href="#evidence">研究證據</a>
+    </nav>
+    <div class="student">彭冠維 <span>B1228002</span></div>
+  </header>
 
   <main>
-    <section class="hero" id="hero">
-      <canvas id="heroCanvas" aria-label="動態交通網路球體"></canvas>
+    <section class="city-hero" id="hero">
       <div class="hero-copy">
-        <p class="kicker reveal">MULTI-AGENT TRAFFIC INTELLIGENCE</p>
-        <h1 class="hero-title"><span class="reveal">WE MOVE</span><span class="reveal">THE CITY</span><em class="reveal">smarter.</em></h1>
-        <p class="hero-sub reveal">AI 智慧交通號誌控制<br>四個路口．三種策略．十個亂數種子</p>
+        <p class="eyebrow reveal">期末專題｜多代理人系統</p>
+        <h1 class="reveal">AI 智慧交通<br>號誌控制</h1>
+        <p class="hero-lead reveal">同一套路況，讓固定時制、單一 Agent 與多 Agent 做出各自的號誌決策。</p>
+        <div class="hero-actions reveal"><a class="primary-action" href="#demo">進入即時模擬</a><a class="text-action" href="#results">查看 120 次實驗</a></div>
+        <div class="hero-stats reveal"><div><strong>4</strong><span>號誌路口</span></div><div><strong>10</strong><span>亂數種子</span></div><div><strong>120</strong><span>SUMO 實驗</span></div></div>
       </div>
-      <div class="hero-meta reveal"><span>SUMO 1.28</span><span>120 RUNS</span><span>LIVE CONTROL</span></div>
-      <a class="scroll-orbit" href="#system" aria-label="向下探索"><span>SCROLL TO EXPLORE · SCROLL TO EXPLORE ·</span><i>↓</i></a>
+      <div class="city-stage" aria-label="夜間智慧城市與動態車流">
+        <img src="/media/city-concept.png" alt="俯視夜間城市路口與交通號誌">
+        <canvas id="heroCanvas"></canvas><div class="city-vignette"></div><div class="scan-line" aria-hidden="true"></div>
+        <div class="city-status"><span><i></i> NETWORK ONLINE</span><b>四路口協調中</b><small>SUMO 1.28 / TRAFFIC CONTROL</small></div>
+        <div class="intersection-tag tag-a"><span>A</span>北西路口</div><div class="intersection-tag tag-b"><span>B</span>北東路口</div><div class="intersection-tag tag-c"><span>C</span>南西路口</div><div class="intersection-tag tag-d"><span>D</span>南東路口</div>
+      </div>
+      <div class="hero-foot"><span>城市不是一個路口，而是一個彼此影響的系統</span><span>SCROLL TO EXPLORE</span></div>
     </section>
 
-    <section class="manifest" id="system">
-      <div class="section-label reveal">01 / SYSTEM</div>
-      <div class="manifest-grid">
-        <h2 class="display reveal">we coordinate<br><em>four</em> intersections</h2>
-        <div class="manifest-copy reveal">
-          <p class="lead">每個路口先做局部判斷，協調器再處理下游回堵與走廊優先序。</p>
-          <p>單一 Agent 集中決定四個路口；多 Agent 則讓四個局部代理提出需求，再由協調層修正接近平手或可能造成外溢的決策。</p>
+    <section class="system-section" id="system">
+      <div class="section-intro reveal"><p class="eyebrow">控制架構</p><h2>同一個路網，兩種不同的思考方式</h2><p>單一 Agent 集中讀取四個路口；多 Agent 先在各路口做局部判斷，再由協調器檢查外溢、相位衝突與整體方向。</p></div>
+      <div class="architecture-grid">
+        <article class="architecture-card single-card reveal"><div class="card-heading"><span>SINGLE AGENT</span><b>集中式控制</b></div><div class="single-map"><div class="central-agent">中央<br>Agent</div><i></i><i></i><i></i><i></i><span>A</span><span>B</span><span>C</span><span>D</span></div><p>所有路口狀態交給同一個控制器，一次決定整個路網的相位。</p></article>
+        <article class="architecture-card multi-card reveal"><div class="card-heading"><span>MULTI AGENT</span><b>分散式協調</b></div><div class="multi-map"><div class="coordinator-node">協調器</div><div class="local-node n-a">A</div><div class="local-node n-b">B</div><div class="local-node n-c">C</div><div class="local-node n-d">D</div><svg viewBox="0 0 400 240" aria-hidden="true"><path d="M200 120L80 55M200 120L320 55M200 120L80 190M200 120L320 190"></path></svg></div><p>四個路口先提出局部需求，協調器只在需要時修正，減少下游回堵與頻繁切換。</p></article>
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+      <div class="section-intro light reveal"><p class="eyebrow">即時模擬</p><h2>切換策略，觀察城市如何改變</h2><p>動畫用來說明決策過程；按下執行後，數據由 Python 後端真正啟動 SUMO 計算。</p></div>
+      <div class="control-shell reveal">
+        <div class="control-toolbar">
+          <label>控制策略<select id="controller"><option value="fixed_time">固定時制</option><option value="single_agent">單一 Agent</option><option value="multi_agent" selected>多 Agent 協作</option></select></label>
+          <label>交通情境<select id="scenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label>
+          <label>模擬秒數<input id="steps" type="number" min="60" max="600" value="180"></label>
+          <button id="run" class="run-button"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"></circle><circle id="runProgress" cx="50" cy="50" r="46"></circle></svg><span>執行<br>SUMO</span></button>
         </div>
-      </div>
-      <div class="agent-line reveal" aria-label="多代理人架構">
-        <div><b>A</b><span>LOCAL PRESSURE</span></div><i></i><div><b>B</b><span>LOCAL PRESSURE</span></div><i></i><div class="coordinator"><b>COORD</b><span>SPILLBACK + CONSENSUS</span></div><i></i><div><b>C</b><span>LOCAL PRESSURE</span></div><i></i><div><b>D</b><span>LOCAL PRESSURE</span></div>
-      </div>
-      <div class="marquee" aria-hidden="true"><div>LOCAL DECISION · NETWORK CONSENSUS · PROTECTED LEFT · SAFE CLEARANCE · LOCAL DECISION · NETWORK CONSENSUS ·</div></div>
-    </section>
-
-    <section class="demo" id="demo">
-      <div class="section-label reveal">02 / LIVE CONTROL</div>
-      <div class="demo-heading reveal"><h2>choose a strategy.<br><em>watch it decide.</em></h2><p>網站動畫顯示控制邏輯；按下執行後，右側數據由 Python 後端真正啟動 SUMO 產生。</p></div>
-      <div class="control-bar reveal">
-        <label>CONTROL STRATEGY<select id="controller"><option value="fixed_time">固定時制</option><option value="single_agent">單一 Agent</option><option value="multi_agent" selected>多 Agent 協作</option></select></label>
-        <label>TRAFFIC SCENARIO<select id="scenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label>
-        <label>SIMULATION SECONDS<input id="steps" type="number" min="60" max="600" value="180"></label>
-        <button id="run" class="run-button"><span>RUN<br>SUMO</span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"></circle><circle id="runProgress" cx="50" cy="50" r="46"></circle></svg></button>
-      </div>
-      <div class="live-stage reveal">
-        <canvas id="trafficCanvas" aria-label="四路口動態交通模擬示意"></canvas>
-        <div class="live-title"><span id="liveState">READY</span><b id="liveMode">多 Agent 協作 / 高左轉比例</b></div>
-        <div class="agent-pulse" id="agentPulse">4 LOCAL AGENTS<br><b>1 COORDINATOR</b></div>
-        <div class="metric-rail" aria-live="polite">
-          <div><span>NETWORK QUEUE</span><strong id="queue">—</strong><small>veh / step</small></div>
-          <div><span>THROUGHPUT</span><strong id="throughput">—</strong><small>ratio</small></div>
-          <div><span>MAX QUEUE</span><strong id="maxQueue">—</strong><small>veh</small></div>
-          <div><span>PHASE SWITCHES</span><strong id="switches">—</strong><small>times</small></div>
+        <div class="simulation-layout">
+          <div class="live-stage"><canvas id="trafficCanvas" aria-label="四路口動態交通控制示意"></canvas><div class="live-title"><span id="liveState">READY</span><b id="liveMode">多 Agent 協作 / 高左轉比例</b></div><div class="agent-pulse" id="agentPulse">4 LOCAL AGENTS<br><b>1 COORDINATOR</b></div></div>
+          <aside class="metric-rail" aria-live="polite"><div><span>全路網平均排隊</span><strong id="queue">—</strong><small>veh / step</small></div><div><span>平均通行率</span><strong id="throughput">—</strong><small>ratio</small></div><div><span>最大單一路口排隊</span><strong id="maxQueue">—</strong><small>veh</small></div><div><span>號誌切換次數</span><strong id="switches">—</strong><small>times</small></div></aside>
         </div>
+        <p class="boundary">展示邊界：動態路網是控制狀態示意；數值由 SUMO / TraCI 實際執行產生。</p>
       </div>
-      <p class="boundary reveal">VISUAL BOUNDARY — 動態城市為控制狀態示意；數據由 SUMO / TraCI 實際執行產生。</p>
     </section>
 
-    <section class="results" id="results">
-      <div class="section-label dark reveal">03 / PAIRED COMPARISON</div>
-      <div class="results-head reveal"><h2>same traffic.<br><em>different decisions.</em></h2><div><span id="runCount">120 RUNS</span><p>4 scenarios × 3 controllers × 10 seeds<br>450 seconds per run</p></div></div>
-      <div class="difference-controls reveal">
-        <label>COMPARE SCENARIO<select id="compareScenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label>
-        <label>SAME RANDOM SEED<select id="seedSelect"></select></label>
-      </div>
+    <section class="results-section" id="results">
+      <div class="results-top reveal"><div class="section-intro"><p class="eyebrow">配對實驗</p><h2>相同車流下，比較單一與多 Agent</h2><p>使用相同情境與相同亂數種子，避免不同到車序列干擾比較。</p></div><div class="run-badge"><strong id="runCount">120</strong><span>FORMAL SUMO RUNS</span><small>4 情境 × 3 控制器 × 10 種子</small></div></div>
+      <div class="difference-controls reveal"><label>比較情境<select id="compareScenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label><label>相同亂數種子<select id="seedSelect"></select></label></div>
       <div class="duel reveal">
-        <article class="agent-result single"><span>01 / CENTRALIZED</span><h3>單一 Agent</h3><div class="duel-metrics"><div><small>QUEUE</small><b id="singleQueue">—</b></div><div><small>THROUGHPUT</small><b id="singleThroughput">—</b></div><div><small>SWITCHES</small><b id="singleSwitches">—</b></div></div></article>
-        <div class="versus"><span>VS</span><i></i></div>
-        <article class="agent-result multi"><span>04 + 01 / DISTRIBUTED</span><h3>多 Agent</h3><div class="duel-metrics"><div><small>QUEUE</small><b id="multiQueue">—</b></div><div><small>THROUGHPUT</small><b id="multiThroughput">—</b></div><div><small>SWITCHES</small><b id="multiSwitches">—</b></div></div></article>
+        <article class="agent-result single"><span>集中式</span><h3>單一 Agent</h3><div class="duel-metrics"><div><small>排隊</small><b id="singleQueue">—</b></div><div><small>通行率</small><b id="singleThroughput">—</b></div><div><small>切換</small><b id="singleSwitches">—</b></div></div></article>
+        <div class="versus"><span>同一 seed</span><i></i><b>VS</b></div>
+        <article class="agent-result multi"><span>分散式</span><h3>多 Agent</h3><div class="duel-metrics"><div><small>排隊</small><b id="multiQueue">—</b></div><div><small>通行率</small><b id="multiThroughput">—</b></div><div><small>切換</small><b id="multiSwitches">—</b></div></div></article>
       </div>
       <div class="paired-insight reveal"><div><strong id="queueWins">—</strong><span>種子中多 Agent 排隊較低</span></div><div><strong id="switchDelta">—</strong><span>平均號誌切換差異</span></div><p id="pairedText">載入正式實驗資料中。</p></div>
-      <div class="aggregate reveal"><h3>10-SEED AVERAGE / NETWORK QUEUE</h3><div class="bars"><div><span>固定時制</span><i><b id="barFixed"></b></i><strong id="valueFixed">—</strong></div><div><span>單一 Agent</span><i><b id="barSingle"></b></i><strong id="valueSingle">—</strong></div><div><span>多 Agent</span><i><b id="barMulti"></b></i><strong id="valueMulti">—</strong></div></div></div>
+      <div class="aggregate reveal"><div><h3>十個種子的全路網平均排隊</h3><p>數值越低越好</p></div><div class="bars"><div><span>固定時制</span><i><b id="barFixed"></b></i><strong id="valueFixed">—</strong></div><div><span>單一 Agent</span><i><b id="barSingle"></b></i><strong id="valueSingle">—</strong></div><div><span>多 Agent</span><i><b id="barMulti"></b></i><strong id="valueMulti">—</strong></div></div></div>
     </section>
 
-    <section class="evidence" id="evidence">
-      <div class="section-label reveal">04 / EVIDENCE</div>
-      <div class="evidence-grid">
-        <div class="video-frame reveal"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><span>ACTUAL SUMO RECORDING / MULTI-AGENT / LEFT TURN</span></div>
-        <div class="evidence-copy reveal"><h2>not just<br><em>a pretty animation.</em></h2><p>網站負責把決策過程說清楚；正式結論來自 120 次 SUMO 模擬、相同到達車流與配對亂數種子。</p><div class="facts"><div><b>10</b><span>RANDOM SEEDS</span></div><div><b>450</b><span>SECONDS / RUN</span></div><div><b>15</b><span>AUTOMATED TESTS</span></div></div></div>
-      </div>
+    <section class="evidence-section" id="evidence">
+      <div class="evidence-grid"><div class="video-frame reveal"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><div><b>實際 SUMO 錄製</b><span>高左轉情境 / 多 Agent</span></div></div><div class="evidence-copy reveal"><p class="eyebrow">研究證據</p><h2>畫面負責解釋，數據負責證明</h2><p>正式結論來自 120 次 SUMO 模擬。每次固定路網、模擬時間、安全規則與到達車流，只有控制方法不同。</p><div class="facts"><div><b>10</b><span>亂數種子</span></div><div><b>450</b><span>秒 / 次</span></div><div><b>15</b><span>自動化測試</span></div></div></div></div>
     </section>
   </main>
-
-  <footer><span>AI 智慧交通號誌控制</span><span>彭冠維 B1228002</span><span>SUMO × MULTI-AGENT</span></footer>
+  <footer><span>城市脈動｜AI 智慧交通號誌控制</span><span>彭冠維 B1228002</span><span>SUMO × MULTI-AGENT</span></footer>
   <script src="/app.js"></script>
 </body>
 </html>
