@@ -2,53 +2,97 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 智慧交通號誌控制 DEMO</title>
-  <style>
-    :root{--bg:#06111b;--panel:#0c1a27;--panel2:#0f2232;--ink:#edf4f7;--muted:#8ea2af;--line:rgba(197,220,231,.14);--teal:#37d5ad;--blue:#64a6ff;--orange:#f2a24b;--red:#ee6b5f;--shadow:0 24px 70px rgba(0,0,0,.28)}
-    *{box-sizing:border-box} body{margin:0;font-family:Arial,"Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 82% 8%,#10354a 0,transparent 28%),var(--bg)} button,select,input{font:inherit}.shell{width:min(1540px,100%);margin:auto;padding:0 34px 48px}
-    header{display:flex;align-items:flex-end;justify-content:space-between;min-height:126px;padding:30px 0 24px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.18em;font-weight:700}h1{margin:8px 0 0;font-size:clamp(27px,3vw,44px);line-height:1.08}.author{text-align:right;color:var(--muted);line-height:1.5}.author strong{color:var(--ink)}.live-dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 6px rgba(55,213,173,.12);animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(55,213,173,0)}}
-    .control-strip{display:grid;grid-template-columns:1fr 1fr .65fr auto;gap:18px;align-items:end;padding:24px 0;border-bottom:1px solid var(--line)}label{display:block;margin-bottom:8px;color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:700}select,input{width:100%;height:46px;padding:0 14px;color:var(--ink);background:#0a1824;border:1px solid rgba(181,211,225,.22);outline:none}select:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(55,213,173,.13)}button{height:46px;min-width:190px;padding:0 22px;color:#052018;background:var(--teal);border:0;font-weight:700;cursor:pointer;transition:transform .16s ease,filter .16s ease}button:hover{transform:translateY(-1px);filter:brightness(1.06)}button:disabled{opacity:.56;cursor:wait;transform:none}
-    .dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.65fr);gap:22px;margin-top:24px}.visual{position:relative;min-height:560px;overflow:hidden;background:linear-gradient(145deg,#0f2534,#091621);border:1px solid var(--line);box-shadow:var(--shadow)}.visual-head{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;background:linear-gradient(#07141ee8,transparent);pointer-events:none}.visual-head h2,.section-head h2{margin:0;font-size:16px}.visual-head p,.section-head p{margin:5px 0 0;color:var(--muted);font-size:11px}.status{color:var(--muted);font-size:12px;text-align:right}.status strong{display:block;margin-bottom:3px;color:var(--teal);font-size:13px}canvas{display:block;width:100%;height:560px}.legend{position:absolute;z-index:4;left:18px;bottom:16px;display:flex;gap:18px;padding:9px 12px;color:#b7c8d1;background:rgba(4,13,21,.82);backdrop-filter:blur(9px);font-size:10px}.key{display:flex;align-items:center;gap:7px}.swatch{width:9px;height:9px;border-radius:50%}.progress-shell{position:absolute;z-index:5;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.progress{width:0;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .35s ease}
-    .metrics{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}.metric{min-height:142px;padding:22px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.metric:nth-child(2n){border-right:0}.metric:nth-last-child(-n+2){border-bottom:0}.metric span{display:block;margin-bottom:13px;color:var(--muted);font-size:11px;letter-spacing:.06em}.metric strong{font-size:clamp(30px,3vw,45px);font-weight:500;letter-spacing:-.04em}.metric small{color:var(--muted);font-size:11px}.accent-teal{color:var(--teal)}.accent-blue{color:var(--blue)}.accent-orange{color:var(--orange)}.run-meta{grid-column:1/-1;min-height:272px;padding:24px 20px;background:linear-gradient(150deg,var(--panel2),#0b1924)}.run-meta h3{margin:0 0 18px;font-size:15px}.run-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}.run-line strong{color:var(--ink);font-size:12px}.interpretation{margin:19px 0 0;color:#bfd0d8;font-size:12px;line-height:1.7}
-    .lower{display:grid;grid-template-columns:1fr .86fr;gap:22px;margin-top:22px}.section{padding:22px;background:var(--panel);border:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:24px}.bars{display:grid;gap:22px}.bar-row{display:grid;grid-template-columns:98px 1fr 54px;align-items:center;gap:14px;font-size:12px}.bar-row span{color:#cad8df}.track{position:relative;height:13px;overflow:hidden;background:rgba(255,255,255,.07)}.fill{height:100%;width:0;transition:width .8s cubic-bezier(.2,.75,.2,1)}.fixed{background:var(--orange)}.single{background:var(--blue)}.multi{background:var(--teal)}.bar-row strong{text-align:right;font-size:12px}.chart-foot{margin-top:23px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.6}.video-shell{position:relative;overflow:hidden;background:#03090d;border:1px solid var(--line)}video{display:block;width:100%;min-height:244px;object-fit:contain}.video-caption{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;color:var(--muted);background:#08141e;font-size:11px}.video-caption strong{color:var(--ink)}.truth{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:16px;color:#b8cad3;font-size:11px;line-height:1.65}.truth-mark{width:4px;height:100%;min-height:43px;background:var(--teal)}.error{color:var(--red)!important}
-    @media(max-width:1050px){.dashboard,.lower{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(4,1fr)}.run-meta{grid-column:1/-1;min-height:auto}.metric{border-bottom:1px solid var(--line)!important}}@media(max-width:720px){.shell{padding:0 16px 34px}.author{display:none}.control-strip{grid-template-columns:1fr 1fr}.control-strip button{grid-column:1/-1}.dashboard{margin-top:16px}.metrics{grid-template-columns:1fr 1fr}.visual,canvas{min-height:440px;height:440px}.legend{flex-wrap:wrap;right:18px}.lower{gap:16px}.bar-row{grid-template-columns:86px 1fr 48px}}
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>Traffic Intelligence — Multi-Agent Signal Control</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="shell">
-    <header><div><div class="eyebrow"><span class="live-dot"></span>SUMO × MULTI-AGENT SYSTEM</div><h1>AI 智慧交通號誌控制</h1></div><div class="author"><strong>彭冠維</strong><br>B1228002<br><span style="font-size:11px">期末專題展示</span></div></header>
-    <section class="control-strip" aria-label="模擬控制">
-      <div><label for="controller">控制器</label><select id="controller"><option value="fixed_time">固定時制</option><option value="single_agent">單一 Agent</option><option value="multi_agent" selected>多 Agent 協作</option></select></div>
-      <div><label for="scenario">交通情境</label><select id="scenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></div>
-      <div><label for="steps">模擬秒數</label><input id="steps" type="number" min="60" max="600" value="180"></div><button id="run">執行真實 SUMO</button>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <nav class="nav" aria-label="主要導覽">
+    <a class="brand" href="#hero" aria-label="回到首頁"><span class="brand-star"></span><span class="brand-rings"></span></a>
+    <div class="nav-links">
+      <a href="#system">system</a><a href="#demo">live demo</a><a href="#results">results</a><a href="#evidence">evidence</a>
+    </div>
+    <div class="nav-id">彭冠維<br><span>B1228002</span></div>
+  </nav>
+
+  <main>
+    <section class="hero" id="hero">
+      <canvas id="heroCanvas" aria-label="動態交通網路球體"></canvas>
+      <div class="hero-copy">
+        <p class="kicker reveal">MULTI-AGENT TRAFFIC INTELLIGENCE</p>
+        <h1 class="hero-title"><span class="reveal">WE MOVE</span><span class="reveal">THE CITY</span><em class="reveal">smarter.</em></h1>
+        <p class="hero-sub reveal">AI 智慧交通號誌控制<br>四個路口．三種策略．十個亂數種子</p>
+      </div>
+      <div class="hero-meta reveal"><span>SUMO 1.28</span><span>120 RUNS</span><span>LIVE CONTROL</span></div>
+      <a class="scroll-orbit" href="#system" aria-label="向下探索"><span>SCROLL TO EXPLORE · SCROLL TO EXPLORE ·</span><i>↓</i></a>
     </section>
-    <section class="dashboard">
-      <div class="visual"><div class="visual-head"><div><h2>四路口即時狀態</h2><p>動態車流與相位協調示意</p></div><div class="status" id="status"><strong>READY</strong>多 Agent｜高左轉比例</div></div><canvas id="trafficCanvas" role="img" aria-label="四個路口、車流與交通號誌的動態示意"></canvas><div class="legend"><span class="key"><i class="swatch" style="background:var(--teal)"></i>協調中</span><span class="key"><i class="swatch" style="background:var(--blue)"></i>一般車流</span><span class="key"><i class="swatch" style="background:var(--orange)"></i>轉向車流</span><span class="key"><i class="swatch" style="background:var(--red)"></i>事故瓶頸</span></div><div class="progress-shell"><div class="progress" id="progress"></div></div></div>
-      <aside class="metrics" aria-live="polite"><div class="metric"><span>平均排隊</span><strong class="accent-teal" id="queue">—</strong> <small>veh</small></div><div class="metric"><span>平均通行率</span><strong class="accent-blue" id="throughput">—</strong></div><div class="metric"><span>最大排隊</span><strong class="accent-orange" id="maxQueue">—</strong> <small>veh</small></div><div class="metric"><span>號誌切換</span><strong id="switches">—</strong> <small>次</small></div><div class="run-meta"><h3>執行資訊</h3><div class="run-line"><span>目前策略</span><strong id="metaController">多 Agent 協作</strong></div><div class="run-line"><span>測試情境</span><strong id="metaScenario">高左轉比例</strong></div><div class="run-line"><span>模擬狀態</span><strong id="metaState">等待執行</strong></div><div class="run-line"><span>資料來源</span><strong>SUMO 1.28 / TraCI</strong></div><p class="interpretation" id="interpretation">選擇控制器與情境後執行。網站會呼叫 Python 後端真正跑 SUMO，再把結果回傳到這裡。</p></div></aside>
+
+    <section class="manifest" id="system">
+      <div class="section-label reveal">01 / SYSTEM</div>
+      <div class="manifest-grid">
+        <h2 class="display reveal">we coordinate<br><em>four</em> intersections</h2>
+        <div class="manifest-copy reveal">
+          <p class="lead">每個路口先做局部判斷，協調器再處理下游回堵與走廊優先序。</p>
+          <p>單一 Agent 集中決定四個路口；多 Agent 則讓四個局部代理提出需求，再由協調層修正接近平手或可能造成外溢的決策。</p>
+        </div>
+      </div>
+      <div class="agent-line reveal" aria-label="多代理人架構">
+        <div><b>A</b><span>LOCAL PRESSURE</span></div><i></i><div><b>B</b><span>LOCAL PRESSURE</span></div><i></i><div class="coordinator"><b>COORD</b><span>SPILLBACK + CONSENSUS</span></div><i></i><div><b>C</b><span>LOCAL PRESSURE</span></div><i></i><div><b>D</b><span>LOCAL PRESSURE</span></div>
+      </div>
+      <div class="marquee" aria-hidden="true"><div>LOCAL DECISION · NETWORK CONSENSUS · PROTECTED LEFT · SAFE CLEARANCE · LOCAL DECISION · NETWORK CONSENSUS ·</div></div>
     </section>
-    <section class="lower">
-      <div class="section"><div class="section-head"><div><h2>正式實驗比較</h2><p>目前情境的平均排隊車輛數｜3 個種子平均</p></div><div class="status"><strong id="runCount">36 RUNS</strong>450 秒／次</div></div><div class="bars"><div class="bar-row"><span>固定時制</span><div class="track"><div id="bar-fixed" class="fill fixed"></div></div><strong id="value-fixed">—</strong></div><div class="bar-row"><span>單一 Agent</span><div class="track"><div id="bar-single" class="fill single"></div></div><strong id="value-single">—</strong></div><div class="bar-row"><span>多 Agent</span><div class="track"><div id="bar-multi" class="fill multi"></div></div><strong id="value-multi">—</strong></div></div><div class="chart-foot" id="chartFoot">同一路網、同一到達車流、相同決策間隔；只有控制方法不同。</div></div>
-      <div><div class="video-shell"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><div class="video-caption"><strong>實際 SUMO 錄製</strong><span>高左轉｜多 Agent｜20 秒</span></div></div><div class="truth"><div class="truth-mark"></div><div><strong style="color:var(--ink)">展示邊界：</strong>上方動態城市是網站狀態示意；右側數據與下方影片來自實際 SUMO。正式結論以 36 次實驗 CSV 為準。</div></div></div>
+
+    <section class="demo" id="demo">
+      <div class="section-label reveal">02 / LIVE CONTROL</div>
+      <div class="demo-heading reveal"><h2>choose a strategy.<br><em>watch it decide.</em></h2><p>網站動畫顯示控制邏輯；按下執行後，右側數據由 Python 後端真正啟動 SUMO 產生。</p></div>
+      <div class="control-bar reveal">
+        <label>CONTROL STRATEGY<select id="controller"><option value="fixed_time">固定時制</option><option value="single_agent">單一 Agent</option><option value="multi_agent" selected>多 Agent 協作</option></select></label>
+        <label>TRAFFIC SCENARIO<select id="scenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label>
+        <label>SIMULATION SECONDS<input id="steps" type="number" min="60" max="600" value="180"></label>
+        <button id="run" class="run-button"><span>RUN<br>SUMO</span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"></circle><circle id="runProgress" cx="50" cy="50" r="46"></circle></svg></button>
+      </div>
+      <div class="live-stage reveal">
+        <canvas id="trafficCanvas" aria-label="四路口動態交通模擬示意"></canvas>
+        <div class="live-title"><span id="liveState">READY</span><b id="liveMode">多 Agent 協作 / 高左轉比例</b></div>
+        <div class="agent-pulse" id="agentPulse">4 LOCAL AGENTS<br><b>1 COORDINATOR</b></div>
+        <div class="metric-rail" aria-live="polite">
+          <div><span>NETWORK QUEUE</span><strong id="queue">—</strong><small>veh / step</small></div>
+          <div><span>THROUGHPUT</span><strong id="throughput">—</strong><small>ratio</small></div>
+          <div><span>MAX QUEUE</span><strong id="maxQueue">—</strong><small>veh</small></div>
+          <div><span>PHASE SWITCHES</span><strong id="switches">—</strong><small>times</small></div>
+        </div>
+      </div>
+      <p class="boundary reveal">VISUAL BOUNDARY — 動態城市為控制狀態示意；數據由 SUMO / TraCI 實際執行產生。</p>
     </section>
-  </div>
-  <script>
-    const controllerLabels={fixed_time:'固定時制',single_agent:'單一 Agent',multi_agent:'多 Agent 協作'},scenarioLabels={normal:'一般車流',peak:'尖峰車流',incident:'事故縮減容量',left_turn:'高左轉比例'};
-    const canvas=document.querySelector('#trafficCanvas'),ctx=canvas.getContext('2d');let cars=[],simTime=0,phase=0,running=false,progressTimer=null;const summaryState={};
-    function resizeCanvas(){const r=canvas.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(d,0,0,d,0,0);resetCars()}
-    function density(){return {normal:24,peak:48,incident:38,left_turn:34}[document.querySelector('#scenario').value]||28}
-    function resetCars(){cars=[];for(let i=0;i<density();i++){const horizontal=Math.random()>.5;cars.push({horizontal,road:Math.random()>.5?0:1,p:Math.random(),dir:Math.random()>.5?1:-1,speed:.0007+Math.random()*.0011,color:Math.random()<.24?'#f2a24b':Math.random()<.17?'#37d5ad':'#64a6ff'})}drawScene()}
-    function roundedRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
-    function drawSignal(x,y,green){ctx.fillStyle='#030608';ctx.fillRect(x,y,12,28);ctx.beginPath();ctx.arc(x+6,y+7,3,0,Math.PI*2);ctx.fillStyle=green?'#26343a':'#ef5d55';ctx.fill();ctx.beginPath();ctx.arc(x+6,y+21,3,0,Math.PI*2);ctx.fillStyle=green?'#31e08d':'#26343a';ctx.fill()}
-    function drawScene(){const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const roadW=Math.max(64,Math.min(86,w*.09)),xs=[w*.34,w*.69],ys=[h*.36,h*.69];const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#153044');g.addColorStop(1,'#0a1722');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);const xb=[0,xs[0]-roadW/2,xs[0]+roadW/2,xs[1]-roadW/2,xs[1]+roadW/2,w],yb=[0,ys[0]-roadW/2,ys[0]+roadW/2,ys[1]-roadW/2,ys[1]+roadW/2,h];for(let yi=0;yi<3;yi++)for(let xi=0;xi<3;xi++){const left=xb[xi*2]+12,top=yb[yi*2]+12,bw=xb[xi*2+1]-left-12,bh=yb[yi*2+1]-top-12;if(bw<30||bh<30)continue;roundedRect(left,top,bw,bh,4,'#193646');ctx.fillStyle='rgba(255,221,145,.15)';for(let wy=top+16;wy<top+bh-10;wy+=18)for(let wx=left+16;wx<left+bw-10;wx+=22)if((wx+wy)%3<2)ctx.fillRect(wx,wy,6,5)}ctx.fillStyle='#202c33';xs.forEach(x=>ctx.fillRect(x-roadW/2,0,roadW,h));ys.forEach(y=>ctx.fillRect(0,y-roadW/2,w,roadW));ctx.strokeStyle='rgba(235,220,118,.5)';ctx.setLineDash([10,12]);ctx.lineWidth=1;xs.forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()});ys.forEach(y=>{ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()});ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;for(const x of xs)for(const y of ys)ctx.strokeRect(x-roadW*.52,y-roadW*.52,roadW*1.04,roadW*1.04);if(document.querySelector('#scenario').value==='incident'){ctx.fillStyle='rgba(238,107,95,.28)';ctx.fillRect(xs[0]+roadW/2,ys[1]-roadW/2,Math.max(80,w*.16),roadW);ctx.fillStyle='#ee6b5f';ctx.fillRect(xs[0]+roadW*.78,ys[1]-5,18,10)}const control=document.querySelector('#controller').value,period=control==='fixed_time'?7:control==='single_agent'?5.4:6.2;phase=Math.floor(simTime/period)%2;for(const x of xs)for(const y of ys){const ns=phase===0;drawSignal(x-roadW*.66,y-roadW*.58,ns);drawSignal(x+roadW*.55,y+roadW*.37,!ns);if(control==='multi_agent'){ctx.strokeStyle='rgba(55,213,173,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,roadW*.78,0,Math.PI*2);ctx.stroke()}}const scenario=document.querySelector('#scenario').value;for(const car of cars){let speed=car.speed*(running?1.85:1);if(scenario==='peak')speed*=.78;if(scenario==='incident')speed*=.7;car.p=(car.p+car.dir*speed+1)%1;let x,y,angle=0;if(car.horizontal){y=ys[car.road]+(car.dir>0?-roadW*.23:roadW*.23);x=car.p*w}else{x=xs[car.road]+(car.dir>0?roadW*.23:-roadW*.23);y=car.p*h;angle=Math.PI/2}ctx.save();ctx.translate(x,y);ctx.rotate(angle);roundedRect(-9,-4,18,8,2,car.color);ctx.fillStyle='rgba(220,245,255,.65)';ctx.fillRect(-4,-3,6,6);ctx.restore()}ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='11px Arial';ctx.fillText(control==='multi_agent'?'LOCAL AGENTS + COORDINATOR':control==='single_agent'?'GLOBAL CONTROLLER':'FIXED CYCLE',20,h-46)}
-    let last=performance.now();function animate(now){simTime+=(now-last)/1000;last=now;drawScene();requestAnimationFrame(animate)}requestAnimationFrame(animate);window.addEventListener('resize',resizeCanvas);
-    function animateNumber(id,to,digits=0){const el=document.querySelector(id),from=Number(el.textContent)||0,start=performance.now();function tick(now){const p=Math.min(1,(now-start)/650),e=1-Math.pow(1-p,3);el.textContent=(from+(to-from)*e).toFixed(digits);if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}
-    async function loadSummary(){const response=await fetch('/api/summary'),data=await response.json();Object.assign(summaryState,data.scenarios);document.querySelector('#runCount').textContent=data.runs+' RUNS';renderSummary()}
-    function renderSummary(){const scenario=document.querySelector('#scenario').value,group=summaryState[scenario];if(!group)return;const values=[group.fixed_time.average_queue,group.single_agent.average_queue,group.multi_agent.average_queue],max=Math.max(...values)*1.08;[['fixed',values[0]],['single',values[1]],['multi',values[2]]].forEach(([k,v])=>{document.querySelector('#bar-'+k).style.width=(v/max*100)+'%';document.querySelector('#value-'+k).textContent=v.toFixed(2)});const best=Math.min(...values),idx=values.indexOf(best);document.querySelector('#chartFoot').textContent=`${scenarioLabels[scenario]}：${['固定時制','單一 Agent','多 Agent'][idx]}的平均排隊最低（${best.toFixed(2)}）。正式結論仍同時考慮通行率與切換次數。`}
-    function updateSelection(){const c=document.querySelector('#controller').value,s=document.querySelector('#scenario').value;document.querySelector('#status').innerHTML=`<strong>${running?'RUNNING':'READY'}</strong>${controllerLabels[c]}｜${scenarioLabels[s]}`;document.querySelector('#metaController').textContent=controllerLabels[c];document.querySelector('#metaScenario').textContent=scenarioLabels[s];resetCars();renderSummary()}
-    document.querySelector('#controller').addEventListener('change',updateSelection);document.querySelector('#scenario').addEventListener('change',updateSelection);
-    document.querySelector('#run').addEventListener('click',async()=>{const button=document.querySelector('#run'),progress=document.querySelector('#progress'),controller=document.querySelector('#controller').value,scenario=document.querySelector('#scenario').value,steps=Math.max(60,Math.min(600,Number(document.querySelector('#steps').value)||180));running=true;button.disabled=true;button.textContent='SUMO 運算中…';document.querySelector('#metaState').textContent='正在執行 SUMO';document.querySelector('#interpretation').textContent='Python 後端正在建立車流、控制四個號誌並收集統計。';updateSelection();let pct=4;progress.style.width=pct+'%';progressTimer=setInterval(()=>{pct=Math.min(92,pct+(93-pct)*.08);progress.style.width=pct+'%'},300);try{const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({controller,scenario,steps})}),data=await response.json();if(!response.ok)throw new Error(data.error||'執行失敗');clearInterval(progressTimer);progress.style.width='100%';animateNumber('#queue',data.average_queue,2);animateNumber('#throughput',data.throughput,3);animateNumber('#maxQueue',data.max_queue,0);animateNumber('#switches',data.phase_switches,0);document.querySelector('#metaState').textContent=`完成 ${data.steps} 秒模擬`;document.querySelector('#interpretation').textContent=`本次有 ${data.arrived} 輛車進入、${data.departed} 輛離開。這是單次快速 DEMO；下方比較圖是 36 次正式實驗平均。`;setTimeout(()=>progress.style.width='0',900)}catch(error){clearInterval(progressTimer);progress.style.width='0';document.querySelector('#metaState').textContent='執行失敗';document.querySelector('#metaState').classList.add('error');document.querySelector('#interpretation').textContent=error.message}finally{running=false;button.disabled=false;button.textContent='執行真實 SUMO';updateSelection()}});
-    resizeCanvas();loadSummary();
-  </script>
+
+    <section class="results" id="results">
+      <div class="section-label dark reveal">03 / PAIRED COMPARISON</div>
+      <div class="results-head reveal"><h2>same traffic.<br><em>different decisions.</em></h2><div><span id="runCount">120 RUNS</span><p>4 scenarios × 3 controllers × 10 seeds<br>450 seconds per run</p></div></div>
+      <div class="difference-controls reveal">
+        <label>COMPARE SCENARIO<select id="compareScenario"><option value="normal">一般車流</option><option value="peak">尖峰車流</option><option value="incident">事故縮減容量</option><option value="left_turn" selected>高左轉比例</option></select></label>
+        <label>SAME RANDOM SEED<select id="seedSelect"></select></label>
+      </div>
+      <div class="duel reveal">
+        <article class="agent-result single"><span>01 / CENTRALIZED</span><h3>單一 Agent</h3><div class="duel-metrics"><div><small>QUEUE</small><b id="singleQueue">—</b></div><div><small>THROUGHPUT</small><b id="singleThroughput">—</b></div><div><small>SWITCHES</small><b id="singleSwitches">—</b></div></div></article>
+        <div class="versus"><span>VS</span><i></i></div>
+        <article class="agent-result multi"><span>04 + 01 / DISTRIBUTED</span><h3>多 Agent</h3><div class="duel-metrics"><div><small>QUEUE</small><b id="multiQueue">—</b></div><div><small>THROUGHPUT</small><b id="multiThroughput">—</b></div><div><small>SWITCHES</small><b id="multiSwitches">—</b></div></div></article>
+      </div>
+      <div class="paired-insight reveal"><div><strong id="queueWins">—</strong><span>種子中多 Agent 排隊較低</span></div><div><strong id="switchDelta">—</strong><span>平均號誌切換差異</span></div><p id="pairedText">載入正式實驗資料中。</p></div>
+      <div class="aggregate reveal"><h3>10-SEED AVERAGE / NETWORK QUEUE</h3><div class="bars"><div><span>固定時制</span><i><b id="barFixed"></b></i><strong id="valueFixed">—</strong></div><div><span>單一 Agent</span><i><b id="barSingle"></b></i><strong id="valueSingle">—</strong></div><div><span>多 Agent</span><i><b id="barMulti"></b></i><strong id="valueMulti">—</strong></div></div></div>
+    </section>
+
+    <section class="evidence" id="evidence">
+      <div class="section-label reveal">04 / EVIDENCE</div>
+      <div class="evidence-grid">
+        <div class="video-frame reveal"><video controls muted loop playsinline><source src="/media/demo.mp4" type="video/mp4">瀏覽器無法播放影片。</video><span>ACTUAL SUMO RECORDING / MULTI-AGENT / LEFT TURN</span></div>
+        <div class="evidence-copy reveal"><h2>not just<br><em>a pretty animation.</em></h2><p>網站負責把決策過程說清楚；正式結論來自 120 次 SUMO 模擬、相同到達車流與配對亂數種子。</p><div class="facts"><div><b>10</b><span>RANDOM SEEDS</span></div><div><b>450</b><span>SECONDS / RUN</span></div><div><b>15</b><span>AUTOMATED TESTS</span></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>AI 智慧交通號誌控制</span><span>彭冠維 B1228002</span><span>SUMO × MULTI-AGENT</span></footer>
+  <script src="/app.js"></script>
 </body>
 </html>

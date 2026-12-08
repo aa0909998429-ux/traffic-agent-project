@@ -47,7 +47,62 @@ def aggregate_results(csv_path: Path = FINAL_RESULTS) -> dict[str, object]:
                 sum(float(item["phase_switches"]) for item in samples) / len(samples), 1
             ),
         }
-    return {"runs": len(rows), "scenarios": result}
+
+    paired: dict[str, dict[str, object]] = {}
+    seeds = sorted({int(row["seed"]) for row in rows})
+    for scenario in sorted({row["scenario"] for row in rows}):
+        seed_rows: list[dict[str, object]] = []
+        queue_deltas: list[float] = []
+        throughput_deltas: list[float] = []
+        switch_deltas: list[float] = []
+        multi_queue_wins = 0
+        for seed in seeds:
+            matching = {
+                row["controller"]: row
+                for row in rows
+                if row["scenario"] == scenario and int(row["seed"]) == seed
+            }
+            single = matching.get("single_agent")
+            multi = matching.get("multi_agent")
+            if single is None or multi is None:
+                continue
+            single_metrics = {
+                "queue": float(single["average_wait_per_step"]),
+                "throughput": float(single["throughput_ratio"]),
+                "max_queue": int(single["max_queue"]),
+                "switches": int(single["phase_switches"]),
+            }
+            multi_metrics = {
+                "queue": float(multi["average_wait_per_step"]),
+                "throughput": float(multi["throughput_ratio"]),
+                "max_queue": int(multi["max_queue"]),
+                "switches": int(multi["phase_switches"]),
+            }
+            queue_delta = multi_metrics["queue"] - single_metrics["queue"]
+            throughput_delta = multi_metrics["throughput"] - single_metrics["throughput"]
+            switch_delta = multi_metrics["switches"] - single_metrics["switches"]
+            queue_deltas.append(queue_delta)
+            throughput_deltas.append(throughput_delta)
+            switch_deltas.append(switch_delta)
+            if queue_delta < 0:
+                multi_queue_wins += 1
+            seed_rows.append({"seed": seed, "single": single_metrics, "multi": multi_metrics})
+
+        pair_count = len(seed_rows)
+        paired[scenario] = {
+            "seed_count": pair_count,
+            "multi_queue_wins": multi_queue_wins,
+            "mean_queue_delta": round(sum(queue_deltas) / pair_count, 2),
+            "mean_throughput_delta": round(sum(throughput_deltas) / pair_count, 3),
+            "mean_switch_delta": round(sum(switch_deltas) / pair_count, 1),
+            "seeds": seed_rows,
+        }
+    return {
+        "runs": len(rows),
+        "seed_count": len(seeds),
+        "scenarios": result,
+        "paired": paired,
+    }
 
 
 def run_sumo(controller: str, scenario: str, steps: int) -> dict[str, object]:
@@ -116,6 +171,12 @@ class DemoHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path in {"/", "/index.html"}:
             self._send_bytes((WEB_ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
+            return
+        if path == "/style.css":
+            self._send_bytes((WEB_ROOT / "style.css").read_bytes(), "text/css; charset=utf-8")
+            return
+        if path == "/app.js":
+            self._send_bytes((WEB_ROOT / "app.js").read_bytes(), "text/javascript; charset=utf-8")
             return
         if path == "/api/summary":
             self._send_json(aggregate_results())

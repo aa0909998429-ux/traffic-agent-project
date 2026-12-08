@@ -50,10 +50,10 @@ python scripts/web_demo.py
 安裝 [SUMO](https://sumo.dlr.de/docs/Downloads.php) 後設定 `SUMO_HOME`，或將 Windows 可攜版解壓縮到 `.tools/sumo-win64-1.28.0`。接著執行：
 
 ```powershell
-python scripts/run_sumo_experiment.py --steps 600 --seeds 1 2 3
+python scripts/run_sumo_experiment.py --steps 450 --seeds 1 2 3 4 5 6 7 8 9 10
 ```
 
-程式會針對一般、尖峰與事故情境，依序比較三種控制方法，並把結果寫入 `results/sumo_summary.csv`。到車事件使用固定 seed 產生，因此不同控制器會收到相同的車流，可公平比較。
+程式會針對一般、尖峰、事故與高左轉情境，依序比較三種控制方法，並把結果寫入 `results/sumo_summary.csv`。到車事件使用固定 seed 產生，因此不同控制器會收到相同的車流，可公平比較。
 
 直接開啟 SUMO-GUI 視窗版 DEMO：
 
@@ -84,7 +84,7 @@ traffic-agent-project/
 
 ## 正式結果
 
-36 組正式 SUMO 實驗與三次平均整理在 [`docs/experiment_results.md`](docs/experiment_results.md)。法規限制、已完成項目與後續範圍整理在 [`docs/regulatory_design.md`](docs/regulatory_design.md)。
+120 組正式 SUMO 實驗與十次平均整理在 [`docs/experiment_results.md`](docs/experiment_results.md)。法規限制、已完成項目與後續範圍整理在 [`docs/regulatory_design.md`](docs/regulatory_design.md)。
 
 ## 下一階段
 
