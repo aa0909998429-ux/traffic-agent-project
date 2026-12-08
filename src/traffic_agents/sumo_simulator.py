@@ -66,6 +66,26 @@ class SumoScenario:
     incident_direction: Phase | None = None
     incident_lane: str | None = None
     turn_probability_multiplier: float = 0.35
+    vehicle_type: str = "car"
+    event_start: int | None = None
+    event_end: int | None = None
+    event_routes: tuple[str, ...] = ()
+    event_multiplier: float = 1.0
+
+    def event_active(self, step: int) -> bool:
+        return (
+            self.event_start is not None
+            and self.event_end is not None
+            and self.event_start <= step < self.event_end
+        )
+
+    def arrival_probability(self, route_id: str, direction: Phase, step: int) -> float:
+        probability = self.ns_probability if direction == Phase.NS else self.ew_probability
+        if route_id in TURN_ROUTES:
+            probability *= self.turn_probability_multiplier
+        if self.event_active(step) and route_id in self.event_routes:
+            probability *= self.event_multiplier
+        return min(0.95, probability)
 
 
 SUMO_SCENARIOS = {
@@ -86,6 +106,21 @@ SUMO_SCENARIOS = {
         ns_probability=0.11,
         ew_probability=0.11,
         turn_probability_multiplier=1.15,
+    ),
+    "rain": SumoScenario(
+        "rain",
+        ns_probability=0.11,
+        ew_probability=0.11,
+        vehicle_type="rain_car",
+    ),
+    "event": SumoScenario(
+        "event",
+        ns_probability=0.08,
+        ew_probability=0.08,
+        event_start=45,
+        event_end=240,
+        event_routes=("ew_top", "we_top", "ns_right", "sn_right", "top1_to_right1"),
+        event_multiplier=2.6,
     ),
 }
 
@@ -174,13 +209,9 @@ class SumoTrafficSimulator:
 
     def _add_arrivals(self) -> None:
         for route_id, direction in ROUTE_DIRECTIONS.items():
-            probability = (
-                self.scenario.ns_probability
-                if direction == Phase.NS
-                else self.scenario.ew_probability
+            probability = self.scenario.arrival_probability(
+                route_id, direction, self.step_number
             )
-            if route_id in TURN_ROUTES:
-                probability *= self.scenario.turn_probability_multiplier
             if self.random.random() >= probability:
                 continue
             vehicle_id = f"{route_id}_{self.seed}_{self.vehicle_counter}"
@@ -188,7 +219,7 @@ class SumoTrafficSimulator:
             self.traci.vehicle.add(
                 vehID=vehicle_id,
                 routeID=route_id,
-                typeID="car",
+                typeID=self.scenario.vehicle_type,
                 depart="now",
                 departLane="best",
             )

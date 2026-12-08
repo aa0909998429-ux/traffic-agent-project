@@ -20,7 +20,7 @@ FINAL_RESULTS = ROOT / "results" / "final_sumo_results.csv"
 DEMO_VIDEO = ROOT / "deliverables" / "AI智慧交通_多代理人_DEMO.mp4"
 CITY_CONCEPT = ROOT / "assets" / "traffic_city_concept_v1.png"
 CONTROLLERS = {"fixed_time", "single_agent", "multi_agent"}
-SCENARIOS = {"normal", "peak", "incident", "left_turn"}
+SCENARIOS = {"normal", "peak", "incident", "left_turn", "rain", "event"}
 
 
 def aggregate_results(csv_path: Path = FINAL_RESULTS) -> dict[str, object]:

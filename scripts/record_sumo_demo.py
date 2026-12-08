@@ -32,7 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument(
         "--scenario",
-        choices=("normal", "peak", "incident", "left_turn"),
+        choices=("normal", "peak", "incident", "left_turn", "rain", "event"),
         default="left_turn",
     )
     parser.add_argument(

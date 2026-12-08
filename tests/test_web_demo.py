@@ -13,6 +13,9 @@ SPEC.loader.exec_module(WEB_DEMO)
 
 
 class WebDemoTests(unittest.TestCase):
+    def test_interactive_demo_accepts_weather_and_event_scenarios(self) -> None:
+        self.assertTrue({"rain", "event"}.issubset(WEB_DEMO.SCENARIOS))
+
     def test_aggregate_results_contains_all_scenarios_and_controllers(self) -> None:
         summary = WEB_DEMO.aggregate_results()
         self.assertEqual(summary["runs"], 120)

@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+FORMAL_SCENARIOS = ("normal", "peak", "incident", "left_turn")
 
 
 def find_sumo_home() -> Path:
@@ -57,7 +58,7 @@ def parse_args() -> argparse.Namespace:
         "--scenarios",
         nargs="+",
         choices=tuple(SUMO_SCENARIOS),
-        default=list(SUMO_SCENARIOS),
+        default=list(FORMAL_SCENARIOS),
     )
     parser.add_argument(
         "--controllers",

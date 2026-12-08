@@ -16,6 +16,8 @@
 - SUMO 1.28.0 的 2 x 2 號誌路網與八條雙向車流路線
 - TraCI 控制迴圈、黃燈與全紅轉換、最短綠燈與事故降速情境
 - 雙車道路網、左轉專用時相與左轉量偏高情境
+- 雨天低速車種：降低最高車速、加減速能力並拉長安全車距
+- 大型活動車流：第 45–240 秒將場館周邊指定路線到車率提高 2.6 倍
 - 適合上台操作的 SUMO-GUI DEMO 與 MP4 錄製工具
 - 不需額外 Web 框架的本機網站儀表板，按下執行後由後端實際呼叫 SUMO
 - 網站可檢視本次 SUMO 的 Agent 感知、局部提案、協調覆寫、安全相位執行與結果回饋
@@ -46,7 +48,7 @@ python scripts/web_demo.py
 
 在目前的 Windows 專案資料夾，也可以直接雙擊 `啟動網站DEMO.bat`，它會啟動伺服器並自動開啟瀏覽器。
 
-接著用瀏覽器開啟 `http://127.0.0.1:8000`。網站可選擇三種控制器與四種路況，並顯示實際 SUMO 回傳的排隊、通行率、最大排隊、切換次數與最近 12 筆 Agent 決策紀錄。網頁道路動畫只是狀態示意，不代替 SUMO 結果。
+接著用瀏覽器開啟 `http://127.0.0.1:8000`。網站可選擇三種控制器與六種路況，並顯示實際 SUMO 回傳的排隊、通行率、最大排隊、切換次數與最近 12 筆 Agent 決策紀錄。網頁道路動畫只是狀態示意，不代替 SUMO 結果。
 
 安裝 [SUMO](https://sumo.dlr.de/docs/Downloads.php) 後設定 `SUMO_HOME`，或將 Windows 可攜版解壓縮到 `.tools/sumo-win64-1.28.0`。接著執行：
 
@@ -54,7 +56,7 @@ python scripts/web_demo.py
 python scripts/run_sumo_experiment.py --steps 450 --seeds 1 2 3 4 5 6 7 8 9 10
 ```
 
-程式會針對一般、尖峰、事故與高左轉情境，依序比較三種控制方法，並把結果寫入 `results/sumo_summary.csv`。到車事件使用固定 seed 產生，因此不同控制器會收到相同的車流，可公平比較。
+程式預設仍針對一般、尖峰、事故與高左轉四種正式情境，依序比較三種控制方法，並把結果寫入 `results/sumo_summary.csv`。到車事件使用固定 seed 產生，因此不同控制器會收到相同的車流，可公平比較。雨天與活動情境目前可在網站或 `--scenarios rain event` 中單獨執行，但尚未納入既有 120 次正式結果。
 
 直接開啟 SUMO-GUI 視窗版 DEMO：
 
@@ -62,7 +64,7 @@ python scripts/run_sumo_experiment.py --steps 450 --seeds 1 2 3 4 5 6 7 8 9 10
 python scripts/demo.py --controller multi_agent --scenario left_turn --steps 600
 ```
 
-可把 `multi_agent` 改成 `single_agent` 或 `fixed_time`，情境可選 `normal`、`peak`、`incident` 或 `left_turn`。
+可把 `multi_agent` 改成 `single_agent` 或 `fixed_time`，情境可選 `normal`、`peak`、`incident`、`left_turn`、`rain` 或 `event`。
 
 錄製多代理人 SUMO 示範影片（需先在本機環境提供 `imageio-ffmpeg`）：
 

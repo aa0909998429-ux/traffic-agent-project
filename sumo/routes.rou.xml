@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <routes>
     <vType id="car" accel="2.6" decel="4.5" sigma="0.5" length="5.0" minGap="2.5" maxSpeed="13.89"/>
+    <vType id="rain_car" accel="1.8" decel="3.2" sigma="0.7" tau="1.5" length="5.0" minGap="3.5" maxSpeed="9.72" color="0.35,0.65,1.0"/>
     <!-- 路線由 TraCI 依 from/to 邊界動態建立，避免左轉專用車道切分後失效。 -->
 </routes>
