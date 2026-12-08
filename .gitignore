@@ -6,7 +6,13 @@ venv/
 .idea/
 .vscode/
 .env
+.tools/
+artifacts/*.mp4
 results/*.csv
+!results/final_sumo_results.csv
 results/*.json
+presentation_build/
+deliverables/
+.chart-data-*/
 !results/.gitkeep
 

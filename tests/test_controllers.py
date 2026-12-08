@@ -46,6 +46,17 @@ class ControllerTests(unittest.TestCase):
         )
         self.assertEqual(MultiAgentController().decide(state)["A"].phase, Phase.NS)
 
+    def test_multi_agent_aligns_a_local_near_tie_with_network_consensus(self) -> None:
+        state = NetworkState(
+            step=0,
+            intersections={
+                "A": IntersectionState("A", 4, 6, Phase.EW, 0.0, 0.0),
+                "B": IntersectionState("B", 10, 2, Phase.NS, 0.0, 0.0),
+                "C": IntersectionState("C", 9, 2, Phase.NS, 0.0, 0.0),
+            },
+        )
+        self.assertEqual(MultiAgentController().decide(state)["A"].phase, Phase.NS)
+
 
 if __name__ == "__main__":
     unittest.main()

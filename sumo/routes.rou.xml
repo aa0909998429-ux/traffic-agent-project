@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="car" accel="2.6" decel="4.5" sigma="0.5" length="5.0" minGap="2.5" maxSpeed="13.89"/>
+    <!-- 路線由 TraCI 依 from/to 邊界動態建立，避免左轉專用車道切分後失效。 -->
+</routes>

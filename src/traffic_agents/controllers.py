@@ -72,12 +72,22 @@ class LocalIntersectionAgent:
 class CoordinationAgent:
     """Checks local proposals for spillback and emergency conflicts."""
 
+    def __init__(self, consensus_margin: float = 4.0) -> None:
+        self.consensus_margin = consensus_margin
+
     def coordinate(
         self,
         state: NetworkState,
         proposals: dict[str, SignalAction],
     ) -> dict[str, SignalAction]:
         coordinated: dict[str, SignalAction] = {}
+        network_ns_score = sum(
+            _direction_score(local, Phase.NS) for local in state.intersections.values()
+        )
+        network_ew_score = sum(
+            _direction_score(local, Phase.EW) for local in state.intersections.values()
+        )
+        network_preference = Phase.NS if network_ns_score >= network_ew_score else Phase.EW
         for intersection_id, proposal in proposals.items():
             local = state.intersections[intersection_id]
 
@@ -99,6 +109,16 @@ class CoordinationAgent:
                     opposite,
                     "coordinator prevented downstream spillback",
                 )
+            elif proposal.phase != network_preference:
+                ns_score = _direction_score(local, Phase.NS)
+                ew_score = _direction_score(local, Phase.EW)
+                if abs(ns_score - ew_score) <= self.consensus_margin:
+                    coordinated[intersection_id] = SignalAction(
+                        network_preference,
+                        "coordinator aligned a near-tie with network corridor consensus",
+                    )
+                else:
+                    coordinated[intersection_id] = proposal
             else:
                 coordinated[intersection_id] = proposal
         return coordinated

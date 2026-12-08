@@ -2,7 +2,7 @@
 
 這是「AI 智慧交通號誌控制」期末專案的程式碼。研究目標是比較固定號誌、單一 Agent 與多 Agent 協調，在一般車流、尖峰及事故情境下的差異。
 
-目前版本先提供一個不需要安裝 SUMO 就能執行的四路口原型。原型使用和 SUMO 版本相同的控制器介面，之後可以把模擬器替換成 TraCI adapter，不需要重寫實驗程式。
+目前同時提供不需安裝套件的快速原型，以及可透過 TraCI 控制的真實 SUMO 四路口模擬。兩者共用固定號誌、單一 Agent 與多 Agent 控制器介面。
 
 ## 目前完成
 
@@ -13,6 +13,11 @@
 - 一般、尖峰、事故三種情境
 - 等待時間、最大排隊、通過車輛數與切換次數統計
 - CSV 實驗輸出與自動測試
+- SUMO 1.28.0 的 2 x 2 號誌路網與八條雙向車流路線
+- TraCI 控制迴圈、黃燈與全紅轉換、最短綠燈與事故降速情境
+- 雙車道路網、左轉專用時相與左轉量偏高情境
+- 適合上台操作的 SUMO-GUI DEMO 與 MP4 錄製工具
+- 不需額外 Web 框架的本機網站儀表板，按下執行後由後端實際呼叫 SUMO
 
 ## 快速開始
 
@@ -30,24 +35,62 @@ python scripts/run_experiment.py --steps 180 --seeds 1 2 3
 python -m unittest discover -s tests -v
 ```
 
+## SUMO 實驗
+
+期末上台建議先啟動網站版 DEMO：
+
+```powershell
+python scripts/web_demo.py
+```
+
+在目前的 Windows 專案資料夾，也可以直接雙擊 `啟動網站DEMO.bat`，它會啟動伺服器並自動開啟瀏覽器。
+
+接著用瀏覽器開啟 `http://127.0.0.1:8000`。網站可選擇三種控制器與四種路況，並顯示實際 SUMO 回傳的排隊、通行率、最大排隊與切換次數。網頁道路動畫只是狀態示意，不代替 SUMO 結果。
+
+安裝 [SUMO](https://sumo.dlr.de/docs/Downloads.php) 後設定 `SUMO_HOME`，或將 Windows 可攜版解壓縮到 `.tools/sumo-win64-1.28.0`。接著執行：
+
+```powershell
+python scripts/run_sumo_experiment.py --steps 600 --seeds 1 2 3
+```
+
+程式會針對一般、尖峰與事故情境，依序比較三種控制方法，並把結果寫入 `results/sumo_summary.csv`。到車事件使用固定 seed 產生，因此不同控制器會收到相同的車流，可公平比較。
+
+直接開啟 SUMO-GUI 視窗版 DEMO：
+
+```powershell
+python scripts/demo.py --controller multi_agent --scenario left_turn --steps 600
+```
+
+可把 `multi_agent` 改成 `single_agent` 或 `fixed_time`，情境可選 `normal`、`peak`、`incident` 或 `left_turn`。
+
+錄製多代理人 SUMO 示範影片（需先在本機環境提供 `imageio-ffmpeg`）：
+
+```powershell
+python scripts/record_sumo_demo.py --scenario left_turn --steps 240 --fps 12
+```
+
 ## 專案結構
 
 ```text
 traffic-agent-project/
 ├─ src/traffic_agents/       核心模擬器、控制器與實驗程式
 ├─ scripts/                  執行入口
+├─ sumo/                     四路口路網、路線與模擬設定
+├─ web/                      期末展示用網站
 ├─ tests/                    自動測試
 ├─ docs/                     架構與實驗設計
 └─ results/                  實驗輸出
 ```
 
+## 正式結果
+
+36 組正式 SUMO 實驗與三次平均整理在 [`docs/experiment_results.md`](docs/experiment_results.md)。法規限制、已完成項目與後續範圍整理在 [`docs/regulatory_design.md`](docs/regulatory_design.md)。
+
 ## 下一階段
 
-1. 安裝 SUMO 與 TraCI。
-2. 建立四路口 `.net.xml`、車流 route 與號誌設定。
-3. 實作 `SumoTrafficSimulator`，把相同控制器接到真實 SUMO 模擬。
-4. 加入 LLM adapter，比較快速型與推理型模型。
-5. 匯入 TDX 或桃園 VD 資料，校準每五分鐘到車率。
+1. 加入 LLM adapter，比較快速型與推理型模型。
+2. 匯入 TDX 或桃園 VD 資料，校準每五分鐘到車率。
+3. 將事故與救護車情境改成可視化示範。
 
-SUMO 的 Python 控制方式會依照官方 [TraCI 文件](https://sumo.dlr.de/docs/TraCI/Interfacing_TraCI_from_Python.html) 實作。
+SUMO 的 Python 控制方式依照官方 [TraCI 文件](https://sumo.dlr.de/docs/TraCI/Interfacing_TraCI_from_Python.html) 實作。
 

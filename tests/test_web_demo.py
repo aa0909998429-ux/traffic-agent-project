@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("web_demo", ROOT / "scripts" / "web_demo.py")
+assert SPEC and SPEC.loader
+WEB_DEMO = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(WEB_DEMO)
+
+
+class WebDemoTests(unittest.TestCase):
+    def test_aggregate_results_contains_all_scenarios_and_controllers(self) -> None:
+        summary = WEB_DEMO.aggregate_results()
+        self.assertEqual(summary["runs"], 36)
+        self.assertEqual(
+            set(summary["scenarios"]), {"normal", "peak", "incident", "left_turn"}
+        )
+        for scenario in summary["scenarios"].values():
+            self.assertEqual(
+                set(scenario), {"fixed_time", "single_agent", "multi_agent"}
+            )
+
+    def test_aggregate_result_matches_formal_normal_multi_agent_mean(self) -> None:
+        summary = WEB_DEMO.aggregate_results()
+        normal_multi = summary["scenarios"]["normal"]["multi_agent"]
+        self.assertEqual(normal_multi["average_queue"], 9.78)
+        self.assertEqual(normal_multi["throughput"], 0.875)

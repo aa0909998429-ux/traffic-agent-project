@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="four_intersections.net.xml"/>
+        <route-files value="routes.rou.xml"/>
+        <additional-files value="city_shapes.add.xml"/>
+        <gui-settings-file value="viewsettings.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1"/>
+    </time>
+    <processing>
+        <time-to-teleport value="-1"/>
+    </processing>
+</configuration>

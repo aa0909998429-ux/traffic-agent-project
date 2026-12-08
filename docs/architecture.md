@@ -22,16 +22,23 @@
 
 ### MultiAgentController
 
-每個路口先根據本地排隊和下游容量提出建議，再由 CoordinationAgent 處理回堵與救護車優先。之後可以把本地提案與協調分別替換成 LLM Agent。
+每個路口先根據本地排隊和下游容量提出建議，再由 CoordinationAgent 處理回堵、救護車優先，以及本地分數接近時的全網走廊共識。之後可以把本地提案與協調分別替換成 LLM Agent。
 
 ## SUMO 接法
 
-目前 `FourIntersectionSimulator` 是快速原型。下一版的 `SumoTrafficSimulator` 會維持相同的 `observe()` 與 `run()` 概念，透過 TraCI：
+`FourIntersectionSimulator` 是快速原型；`SumoTrafficSimulator` 已維持相同的 `observe()` 與 `run()` 概念，並透過 TraCI：
 
 - 讀取 lane queue、waiting time、speed 和 occupancy。
 - 使用 trafficlight API 修改號誌狀態。
 - 使用 simulation step 推進時間。
 - 將每回合結果轉成相同的 `NetworkState` 與 `RunMetrics`。
+
+目前 SUMO 實作也加入三項安全與公平性限制：
+
+- 綠燈切換前保留 3 秒黃燈。
+- 綠燈至少維持 10 秒，避免控制器每秒反覆切換。
+- 同一 scenario 與 seed 會為三種控制器產生完全相同的到車序列。
+- 下游車道平均占有率以 35% 作為此路網的實用飽和點，再轉成 0 到 1 的回堵比例；這是目前待用真實 VD 資料校準的實驗假設。
 
 這樣可先測試決策邏輯，再把底層模擬器替換成 SUMO。
 

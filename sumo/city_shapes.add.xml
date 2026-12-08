@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!-- 九個街廓底板，讓 SUMO-GUI 適合課堂展示。 -->
+    <poly id="block_sw" type="city_block" color="190,194,199" fill="1" layer="-5" shape="5,5 88,5 88,88 5,88"/>
+    <poly id="block_s" type="city_block" color="204,207,211" fill="1" layer="-5" shape="112,5 288,5 288,88 112,88"/>
+    <poly id="block_se" type="city_block" color="190,194,199" fill="1" layer="-5" shape="312,5 395,5 395,88 312,88"/>
+    <poly id="block_w" type="city_block" color="204,207,211" fill="1" layer="-5" shape="5,112 88,112 88,288 5,288"/>
+    <poly id="central_park" type="park" color="115,154,105" fill="1" layer="-5" shape="112,112 288,112 288,288 112,288"/>
+    <poly id="block_e" type="city_block" color="204,207,211" fill="1" layer="-5" shape="312,112 395,112 395,288 312,288"/>
+    <poly id="block_nw" type="city_block" color="190,194,199" fill="1" layer="-5" shape="5,312 88,312 88,395 5,395"/>
+    <poly id="block_n" type="city_block" color="204,207,211" fill="1" layer="-5" shape="112,312 288,312 288,395 112,395"/>
+    <poly id="block_ne" type="city_block" color="190,194,199" fill="1" layer="-5" shape="312,312 395,312 395,395 312,395"/>
+
+    <!-- 建築物輪廓。 -->
+    <poly id="b01" type="building" color="117,124,132" fill="1" layer="-4" shape="15,15 75,15 75,72 15,72"/>
+    <poly id="b02" type="building" color="137,119,105" fill="1" layer="-4" shape="125,15 188,15 188,72 125,72"/>
+    <poly id="b03" type="building" color="117,124,132" fill="1" layer="-4" shape="212,15 275,15 275,72 212,72"/>
+    <poly id="b04" type="building" color="137,119,105" fill="1" layer="-4" shape="325,15 385,15 385,72 325,72"/>
+    <poly id="b05" type="building" color="117,124,132" fill="1" layer="-4" shape="15,128 72,128 72,194 15,194"/>
+    <poly id="b06" type="building" color="137,119,105" fill="1" layer="-4" shape="15,212 72,212 72,275 15,275"/>
+    <poly id="b07" type="building" color="117,124,132" fill="1" layer="-4" shape="328,128 385,128 385,194 328,194"/>
+    <poly id="b08" type="building" color="137,119,105" fill="1" layer="-4" shape="328,212 385,212 385,275 328,275"/>
+    <poly id="park_building" type="civic" color="148,133,112" fill="1" layer="-4" shape="158,158 242,158 242,220 158,220"/>
+    <poly id="b09" type="building" color="117,124,132" fill="1" layer="-4" shape="15,325 75,325 75,385 15,385"/>
+    <poly id="b10" type="building" color="137,119,105" fill="1" layer="-4" shape="125,325 188,325 188,382 125,382"/>
+    <poly id="b11" type="building" color="117,124,132" fill="1" layer="-4" shape="212,325 275,325 275,382 212,382"/>
+    <poly id="b12" type="building" color="137,119,105" fill="1" layer="-4" shape="325,325 385,325 385,385 325,385"/>
+
+    <!-- 公園步道與水景。 -->
+    <poly id="park_path_h" type="walkway" color="208,201,181" fill="1" layer="-4" shape="120,195 280,195 280,205 120,205"/>
+    <poly id="park_path_v" type="walkway" color="208,201,181" fill="1" layer="-4" shape="195,120 205,120 205,280 195,280"/>
+    <poly id="park_water" type="water" color="91,151,181" fill="1" layer="-3" shape="130,235 185,235 185,270 130,270"/>
+</additional>
